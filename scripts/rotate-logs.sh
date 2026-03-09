@@ -1,6 +1,9 @@
 #!/bin/bash
 
 #rotate-logs.sh - Script de rotació i preservació de logs
+# Author: Víctor Casas Álvarez
+# Date: 2026
+
 #Descripció: Comprimeix els logs antics i esborra els que superen un nombre màxim de dies.
 
 #Ús: ./rotate-logs.sh -d <directori_logs> [-h]

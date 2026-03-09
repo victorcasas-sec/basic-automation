@@ -1,6 +1,9 @@
 #!/bin/bash
 
 #backup.sh - Incremental backup script
+# Author: Víctor Casas Álvarez
+# Date: 2026
+
 #Description: Copies a source directory to a destination incrementally, saves logs of everything and generates sha256 hashes
 
 #Usage: ./backup.sh -o <source> -d <destination> -l <log> [--dry-run] [-h]

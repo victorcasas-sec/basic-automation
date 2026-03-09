@@ -1,6 +1,9 @@
 #!/bin/bash
 
 #monitor.sh - Script de monitoratge i detecció bàsica d'anomalies
+# Author: Víctor Casas Álvarez
+# Date: 2026
+
 #Descripció: Comprova l'estat del sistema (disc, CPU, memòria i autenticació) i registra qualsevol anomalia al log.
 
 #Ús: ./monitor.sh -l <log> [-h]
