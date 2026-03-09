@@ -1,0 +1,14 @@
+[Unit]
+Description=Monitoratge bàsic del sistema amb monitor.sh
+After=network.target
+
+[Service]
+Type=oneshot
+User=usuariproves
+ExecStart=/home/usuariproves/practica-automatitzacio/scripts/monitor.sh -l /home/usuariproves/practica-automatitzacio/logs/monitor.log
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+

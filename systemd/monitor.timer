@@ -1,0 +1,9 @@
+[Unit]
+Description=Timer del monitoratge
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

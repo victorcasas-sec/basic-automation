@@ -1,0 +1,14 @@
+[Unit]
+Description=Backup incremental diari amb backup.sh
+After=network.target
+
+[Service]
+Type=oneshot
+User=usuariproves
+ExecStart=/home/usuariproves/practica-automatitzacio/scripts/backup.sh -o /home/usuariproves/prova -d /home/usuariproves/practica-automatitzacio/backups -l /home/usuariproves/practica-automatitzacio/logs/backup.log
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+

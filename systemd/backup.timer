@@ -1,0 +1,9 @@
+[Unit]
+Description=Timer del backup incremental (dilluns a divendres a les 21:00)
+
+[Timer]
+OnCalendar=Mon-Fri 21:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
