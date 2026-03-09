@@ -1,5 +1,5 @@
 [Unit]
-Description=Timer del monitoratge
+Description=Monitorization's Timer
 
 [Timer]
 OnCalendar=hourly

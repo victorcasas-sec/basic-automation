@@ -1,5 +1,5 @@
 [Unit]
-Description=Timer del backup incremental (dilluns a divendres a les 21:00)
+Description=Incremental backup's Timer (from Monday to Friday at 21:00)
 
 [Timer]
 OnCalendar=Mon-Fri 21:00:00

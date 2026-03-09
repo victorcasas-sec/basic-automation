@@ -1,11 +1,11 @@
 [Unit]
-Description=Backup incremental diari amb backup.sh
+Description=Daily backup with backup.sh
 After=network.target
 
 [Service]
 Type=oneshot
-User=usuariproves
-ExecStart=/home/usuariproves/practica-automatitzacio/scripts/backup.sh -o /home/usuariproves/prova -d /home/usuariproves/practica-automatitzacio/backups -l /home/usuariproves/practica-automatitzacio/logs/backup.log
+User=**USER**
+ExecStart=/home/**USER**/basic-automation/scripts/backup.sh -o /home/**USER**/prova -d /home/**USER**/basic-automation/backups -l /home/**USER**/basic-automation/logs/backup.log
 StandardOutput=journal
 StandardError=journal
 
