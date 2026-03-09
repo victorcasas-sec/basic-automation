@@ -1,126 +1,126 @@
 #!/bin/bash
 
-#monitor.sh - Script de monitoratge i detecció bàsica d'anomalies
+#monitor.sh - System monitoring and basic anomaly detection script
 # Author: Víctor Casas Álvarez
 # Date: 2026
 
-#Descripció: Comprova l'estat del sistema (disc, CPU, memòria i autenticació) i registra qualsevol anomalia al log.
+#Description: Checks the system status (disk, CPU, memory and authentication) and logs any anomaly.
 
-#Ús: ./monitor.sh -l <log> [-h]
+#Usage: ./monitor.sh -l <log> [-h]
 
-source "$(dirname "$0")/lib.sh"          #Carrega lib.sh per tenir les funcions de log disponibles
+source "$(dirname "$0")/lib.sh"          #Loads lib.sh to have the log functions available
 
-LOGFILE=""                               #Variable on es desa la ruta del fitxer de log (de moment buida)
-DISC_LLINDAR=80                          #Llindar d'ús de disc (per defecte 80%)
-CPU_LLINDAR=90                           #Llindar d'ús de CPU (per defecte 90%)
-MEM_LLINDAR=90                           #Llindar d'ús de memòria (per defecte 90%)
+LOGFILE=""                               #Variable where the log file path is stored (empty for now)
+DISC_LLINDAR=80                          #Disk usage threshold (80% by default)
+CPU_LLINDAR=90                           #CPU usage threshold (90% by default)
+MEM_LLINDAR=90                           #Memory usage threshold (90% by default)
 
 
 
-#Funció que explica com es fa servir l'script
+#Function that explains how the script is used
 usage() {
-    echo "Ús: $0 -l <fitxer_log>"                               #Es mostra la sintaxi bàsica
+    echo "Usage: $0 -l <log_file>"                                  #Shows the basic syntax
     echo ""
-    echo "  -l   Fitxer de log (on s'escriuen els registres)"   #Explica el paràmetre -l
-    echo "  -h   Mostra aquesta ajuda i surt"                   #Explica el paràmetre -h
-    exit 0                                                      #Surt amb 0 (no error)
+    echo "  -l   Log file (where the records are written)"          #Explains the -l parameter
+    echo "  -h   Shows this help and exits"                         #Explains the -h parameter
+    exit 0                                                          #Exits with 0 (no error)
 }
 
 
 
-#Bucle que llegeix els paràmetres que ha escrit l'usuari
-while [[ $# -gt 0 ]]; do                 		#Mentre quedin paràmetres per llegir... continua:
+#Loop that reads the parameters entered by the user
+while [[ $# -gt 0 ]]; do                 		    #While there are parameters left to read... continue:
     case "$1" in
-        -l) LOGFILE="$2"; shift 2 ;;     		#Si és -l, el valor següent és el fitxer de log
-        -h) usage ;;                     		#Si és -h, crida la funció d'ajuda
-        *)                               		#Si és qualsevol altra cosa...
-            echo "[ERROR] Paràmetre desconegut: $1"  	#avisa que no reconeix el paràmetre
-            usage                        		#i mostra l'ajuda
+        -l) LOGFILE="$2"; shift 2 ;;     		    #If it is -l, the next value is the log file
+        -h) usage ;;                     		    #If it is -h, calls the help function
+        *)                               		    #If it is anything else...
+            echo "[ERROR] Unknown parameter: $1"  	#warns that the parameter is not recognized
+            usage                        		    #and shows the help
             ;;
     esac
 done
 
 
 
-#Comprovació de que l'usuari ha posat el paràmetre obligatori
-if [[ -z "$LOGFILE" ]]; then             		#Si el log està buit...
-    echo "[ERROR] Falta el paràmetre obligatori (-l)."  #avisa que falta
-    usage                                		#i mostra l'ajuda
+#Check that the user has entered the mandatory parameter
+if [[ -z "$LOGFILE" ]]; then             		        #If the log is empty...
+    echo "[ERROR] Missing mandatory parameter (-l)."    #warns that it is missing
+    usage                                		        #and shows the help
 fi
 
-mkdir -p "$(dirname "$LOGFILE")"         		#Crea el directori del fitxer de log per si no existeix
+mkdir -p "$(dirname "$LOGFILE")"         		        #Creates the log file directory in case it does not exist
 
 
 
-#Indica al log que el monitoratge ha començat
-log_msg "INFO" "===== INICI DEL MONITORATGE =====" "$LOGFILE"
+#Indicates in the log that monitoring has started
+log_msg "INFO" "===== MONITORING START =====" "$LOGFILE"
 
 
 
-#Comprova l'espai en disc de totes les particions del sistema
-log_msg "INFO" "Comprovant espai en disc..." "$LOGFILE"
+#Checks the disk space of all system partitions
+log_msg "INFO" "Checking disk space..." "$LOGFILE"
 
-DF_OUTPUT=$(df -h | tail -n +2)          							#Executa df per obtenir l'ús de disc de totes les particions i elimina la capçalera (per pura estèticva)
+DF_OUTPUT=$(df -h | tail -n +2)          							                            #Runs df to get disk usage of all partitions and removes the header (for aesthetics)
 
-while read -r line; do                   							#Llegeix línia a línia el resultat de df
-    USAGE=$(echo "$line" | awk '{print $5}' | tr -d '%')  					#Agafa el percentatge d'ús i treu el símbol %
-    MOUNT=$(echo "$line" | awk '{print $6}')              					#Agafa el punt de muntatge de la partició
+while read -r line; do                   							                            #Reads the df output line by line
+    USAGE=$(echo "$line" | awk '{print $5}' | tr -d '%')  					                    #Gets the usage percentage and removes the % symbol
+    MOUNT=$(echo "$line" | awk '{print $6}')              					                    #Gets the mount point of the partition
 
-    if [[ "$USAGE" -ge "$DISC_LLINDAR" ]]; then           					#Si l'ús supera el llindar definit...
-        log_msg "WARN" "Disc: $MOUNT al ${USAGE}% (llindar: ${DISC_LLINDAR}%)" "$LOGFILE"  	#avisa al log
-        logger -t monitor.sh "WARN: Disc $MOUNT al ${USAGE}%"  					#envia l'avís també al log del sistema
+    if [[ "$USAGE" -ge "$DISC_LLINDAR" ]]; then           					                    #If usage exceeds the defined threshold...
+        log_msg "WARN" "Disk: $MOUNT at ${USAGE}% (threshold: ${DISC_LLINDAR}%)" "$LOGFILE"  	#warns in the log
+        logger -t monitor.sh "WARN: Disk $MOUNT at ${USAGE}%"  					                #also sends the warning to the system log
     else
-        log_msg "INFO" "Disc: $MOUNT al ${USAGE}% (correcte)" "$LOGFILE"  			#si no, ho registra com a correcte
+        log_msg "INFO" "Disk: $MOUNT at ${USAGE}% (ok)" "$LOGFILE"  				            #if not, records it as correct
     fi
-done <<< "$DF_OUTPUT"                    							#Passa el resultat de df al bucle línia a línia
+done <<< "$DF_OUTPUT"                    							                            #Passes the df output to the loop line by line
 
 
 
-#Comprova l'ús de CPU del sistema
-log_msg "INFO" "Comprovant ús de CPU..." "$LOGFILE"
+#Checks the CPU usage of the system
+log_msg "INFO" "Checking CPU usage..." "$LOGFILE"
 
-CPU_IDLE=$(top -bn1 | grep "Cpu(s)" | awk '{print $8}' | tr -d '%')  			#Agafa el percentatge de CPU lliure
-CPU_USAGE=$(echo "100 - $CPU_IDLE" | bc)                              			#Calcula l'ús real restant el lliure a 100
+CPU_IDLE=$(top -bn1 | grep "Cpu(s)" | awk '{print $8}' | tr -d '%')  			                #Gets the idle CPU percentage
+CPU_USAGE=$(echo "100 - $CPU_IDLE" | bc)                              			                #Calculates the actual usage by subtracting idle from 100
 
-if (( $(echo "$CPU_USAGE >= $CPU_LLINDAR" | bc -l) )); then  				#Si l'ús de CPU supera el llindar...
-    log_msg "WARN" "CPU al ${CPU_USAGE}% (llindar: ${CPU_LLINDAR}%)" "$LOGFILE"  	#avisa al log
-    logger -t monitor.sh "WARN: CPU al ${CPU_USAGE}%"         				#envia l'avís també al log del sistema
+if (( $(echo "$CPU_USAGE >= $CPU_LLINDAR" | bc -l) )); then  				                    #If CPU usage exceeds the threshold...
+    log_msg "WARN" "CPU at ${CPU_USAGE}% (threshold: ${CPU_LLINDAR}%)" "$LOGFILE"  	            #warns in the log
+    logger -t monitor.sh "WARN: CPU at ${CPU_USAGE}%"         				                    #also sends the warning to the system log
 else
-    log_msg "INFO" "CPU al ${CPU_USAGE}% (correcte)" "$LOGFILE"
+    log_msg "INFO" "CPU at ${CPU_USAGE}% (ok)" "$LOGFILE"
 fi
 
 
-#Comprova l'ús de memòria RAM del sistema
-log_msg "INFO" "Comprovant ús de memòria..." "$LOGFILE"
+#Checks the RAM memory usage of the system
+log_msg "INFO" "Checking memory usage..." "$LOGFILE"
 
-MEM_TOTAL=$(free | grep Mem | awk '{print $2}')   					#Agafa la memòria total disponible
-MEM_USADA=$(free | grep Mem | awk '{print $3}')   					#Agafa la memòria que s'està fent servir
-MEM_PCT=$(( MEM_USADA * 100 / MEM_TOTAL ))        					#Calcula el percentatge d'ús
+MEM_TOTAL=$(free | grep Mem | awk '{print $2}')   					                    #Gets the total available memory
+MEM_USADA=$(free | grep Mem | awk '{print $3}')   					                    #Gets the memory currently in use
+MEM_PCT=$(( MEM_USADA * 100 / MEM_TOTAL ))        					                    #Calculates the usage percentage
 
-if [[ "$MEM_PCT" -ge "$MEM_LLINDAR" ]]; then      					#Si l'ús de memòria supera el llindar...
-    log_msg "WARN" "Memòria al ${MEM_PCT}% (llindar: ${MEM_LLINDAR}%)" "$LOGFILE"  	#avisa al log
-    logger -t monitor.sh "WARN: Memòria al ${MEM_PCT}%"       				#envia l'avís també al log del sistema
+if [[ "$MEM_PCT" -ge "$MEM_LLINDAR" ]]; then      					                    #If memory usage exceeds the threshold...
+    log_msg "WARN" "Memory at ${MEM_PCT}% (threshold: ${MEM_LLINDAR}%)" "$LOGFILE"  	#warns in the log
+    logger -t monitor.sh "WARN: Memory at ${MEM_PCT}%"       				            #also sends the warning to the system log
 else
-    log_msg "INFO" "Memòria al ${MEM_PCT}% (correcte)" "$LOGFILE"
+    log_msg "INFO" "Memory at ${MEM_PCT}% (ok)" "$LOGFILE"
 fi
 
 
-#Comprova els últims accessos al sistema mirant els logs d'autenticació
-log_msg "INFO" "Comprovant registres d'autenticació..." "$LOGFILE"
+#Checks the latest system access by looking at the authentication logs
+log_msg "INFO" "Checking authentication records..." "$LOGFILE"
 
-if [[ -f "/var/log/auth.log" ]]; then             				#Comprova si el fitxer auth.log existeix al sistema
-    INTENTS=$(grep -c "Failed password" /var/log/auth.log 2>/dev/null)  	#Compta quants intents fallits hi ha
-    log_msg "INFO" "Intents d'accés fallits trobats: $INTENTS" "$LOGFILE"  	#Ho registra al log
+if [[ -f "/var/log/auth.log" ]]; then             				                #Checks if the auth.log file exists on the system
+    INTENTS=$(grep -c "Failed password" /var/log/auth.log 2>/dev/null)  	    #Counts how many failed attempts there are
+    log_msg "INFO" "Failed access attempts found: $INTENTS" "$LOGFILE"  	    #Records it in the log
 
-    if [[ "$INTENTS" -gt 10 ]]; then              				#Si hi ha més de 10 intents incorrectes...
-        log_msg "WARN" "Nombre elevat d'intents fallits: $INTENTS" "$LOGFILE"  	#ho indica al log
+    if [[ "$INTENTS" -gt 10 ]]; then              				                #If there are more than 10 failed attempts...
+        log_msg "WARN" "High number of failed attempts: $INTENTS" "$LOGFILE"  	#indicates it in the log
     fi
 else
-    log_msg "WARN" "No s'ha trobat /var/log/auth.log" "$LOGFILE"  		#Si no existeix el fitxer ho indica
+    log_msg "WARN" "/var/log/auth.log not found" "$LOGFILE"  			        #If the file does not exist, indicates it
 fi
 
 
 
-#Indica al log que el monitoratge ha acabat correctament
-log_msg "INFO" "===== FI DEL MONITORATGE =====" "$LOGFILE"
-exit 0                                   #Surt amb codi 0 (no error)
+#Indicates in the log that monitoring has ended successfully
+log_msg "INFO" "===== MONITORING END =====" "$LOGFILE"
+exit 0                                                  #Exits with code 0 (no error)
